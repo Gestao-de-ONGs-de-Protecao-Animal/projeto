@@ -1,0 +1,185 @@
+// Modelo de dados do catálogo de adoção e apadrinhamento.
+// Entidades principais (seção 5.3 do projeto): Animal, Foto, Histórico de status e Usuário.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Supabase: DATABASE_URL usa o pooler (transação, porta 6543, ?pgbouncer=true)
+// e DIRECT_URL a conexão de sessão (porta 5432), usada pelas migrations.
+// Em banco local, as duas podem ser iguais.
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN // coordenação: tudo, inclusive usuários e configurações
+  VOLUNTEER // voluntário(a): cadastra animais, fotos e status
+}
+
+enum Species {
+  CAO
+  GATO
+}
+
+enum Sex {
+  MACHO
+  FEMEA
+  DESCONHECIDO
+}
+
+enum AgeUnit {
+  MESES
+  ANOS
+}
+
+enum Size {
+  PEQUENO
+  MEDIO
+  GRANDE
+}
+
+enum VaccinationStatus {
+  EM_DIA
+  PARCIAL
+  NAO_VACINADO
+  DESCONHECIDO
+}
+
+enum AnimalStatus {
+  DISPONIVEL
+  ADOTADO
+  INDISPONIVEL
+}
+
+enum UnavailableReason {
+  OBITO
+  DESAPARECIMENTO
+}
+
+enum EventType {
+  PAGE_VIEW
+  WHATSAPP_CLICK
+  SHARE
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(VOLUNTEER)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  animalsCreated Animal[]       @relation("AnimalCreatedBy")
+  statusChanges  StatusChange[]
+}
+
+model Animal {
+  id                String             @id @default(cuid())
+  name              String
+  species           Species
+  sex               Sex                @default(DESCONHECIDO)
+  ageValue          Int?
+  ageUnit           AgeUnit            @default(ANOS)
+  size              Size
+  vaccination       VaccinationStatus  @default(DESCONHECIDO)
+  neutered          Boolean            @default(false)
+  temperament       String[]           @default([])
+  behaviorNotes     String             @default("")
+  description       String             @default("")
+  status            AnimalStatus       @default(DISPONIVEL)
+  unavailableReason UnavailableReason?
+  statusChangedAt   DateTime           @default(now())
+  needsSponsorship  Boolean            @default(false)
+  sponsorshipNeeds  String             @default("")
+  createdById       String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  createdBy User?          @relation("AnimalCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  photos    Photo[]
+  history   StatusChange[]
+  vaccines  Vaccine[]
+  events    Event[]
+
+  @@index([status, size])
+  @@index([status, needsSponsorship])
+}
+
+model Photo {
+  id        String   @id @default(cuid())
+  animalId  String
+  fileName  String
+  thumbName String
+  width     Int
+  height    Int
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  animal Animal @relation(fields: [animalId], references: [id], onDelete: Cascade)
+
+  @@index([animalId, position])
+}
+
+model StatusChange {
+  id          String             @id @default(cuid())
+  animalId    String
+  fromStatus  AnimalStatus?
+  toStatus    AnimalStatus
+  reason      UnavailableReason?
+  note        String             @default("")
+  changedById String?
+  changedAt   DateTime           @default(now())
+
+  animal    Animal @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  changedBy User?  @relation(fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([animalId, changedAt])
+  @@index([toStatus, changedAt])
+}
+
+model Vaccine {
+  id         String    @id @default(cuid())
+  animalId   String
+  name       String
+  appliedAt  DateTime  @db.Date
+  nextDoseAt DateTime? @db.Date
+  notes      String    @default("")
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  animal Animal @relation(fields: [animalId], references: [id], onDelete: Cascade)
+
+  @@index([animalId, appliedAt])
+}
+
+// Configurações da ONG (linha única, id = 1).
+model Setting {
+  id             Int      @id @default(1)
+  orgName        String
+  whatsappNumber String   @default("")
+  instagramUrl   String   @default("")
+  city           String   @default("")
+  about          String   @default("")
+  updatedAt      DateTime @updatedAt
+}
+
+// Contagem agregada de acessos e contatos (seção 7.2). Não guarda dado pessoal
+// do visitante: só o tipo do evento, a página e, quando houver, o animal.
+model Event {
+  id        Int       @id @default(autoincrement())
+  type      EventType
+  page      String
+  animalId  String?
+  createdAt DateTime  @default(now())
+
+  animal Animal? @relation(fields: [animalId], references: [id], onDelete: SetNull)
+
+  @@index([type, createdAt])
+  @@index([animalId, type])
+}

@@ -1,0 +1,129 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * Identidade visual (herdada do protótipo Paws & Home).
+ * Cores em oklch; o bloco @theme expõe as variáveis como utilitários
+ * (ex.: --color-primary -> bg-primary, text-primary).
+ */
+
+@theme inline {
+  --font-display: "Fredoka", ui-rounded, sans-serif;
+  --font-body: "Quicksand", ui-sans-serif, sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-peach: var(--peach);
+  --color-mint: var(--mint);
+  --color-sky: var(--sky);
+  --color-lavender: var(--lavender);
+  --color-whatsapp: var(--whatsapp);
+}
+
+:root {
+  --radius: 1rem;
+  --background: oklch(0.955 0.021 78.2);
+  --foreground: oklch(0.342 0.035 50.3);
+  --card: oklch(0.995 0.004 82.7);
+  --card-foreground: oklch(0.342 0.035 50.3);
+  --primary: oklch(0.6 0.105 50);
+  --primary-foreground: oklch(0.995 0.004 82.7);
+  --secondary: oklch(0.875 0.104 91.9);
+  --secondary-foreground: oklch(0.342 0.035 50.3);
+  --muted: oklch(0.85 0.05 146.2);
+  --muted-foreground: oklch(0.46 0.035 50.3);
+  --accent: oklch(0.802 0.066 252.5);
+  --accent-foreground: oklch(0.342 0.035 50.3);
+  --destructive: oklch(0.55 0.2 27);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.85 0.031 69.2);
+  --input: oklch(0.91 0.021 78.2);
+  --ring: oklch(0.6 0.105 50);
+  --peach: oklch(0.827 0.077 61.7);
+  --mint: oklch(0.79 0.063 148.1);
+  --sky: oklch(0.763 0.055 247.1);
+  --lavender: oklch(0.79 0.068 298.7);
+  --whatsapp: oklch(0.52 0.13 150);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-body);
+    font-weight: 500;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
+
+@utility shadow-clay {
+  box-shadow: 0 6px 0 oklch(0.47 0.09 48);
+}
+@utility shadow-butter {
+  box-shadow: 0 6px 0 oklch(0.76 0.12 88);
+}
+@utility shadow-card {
+  box-shadow: 0 12px 0 oklch(0.89 0.028 75);
+}
+@utility shadow-ink {
+  box-shadow: 0 6px 0 oklch(0.24 0.03 48);
+}
+@utility shadow-whatsapp {
+  box-shadow: 0 6px 0 oklch(0.4 0.1 150);
+}
+@utility float-soft {
+  animation: float-soft 5s ease-in-out infinite;
+}
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .float-soft {
+    animation: none;
+  }
+}
